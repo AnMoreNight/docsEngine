@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+**__pycache__**
+__init__.py
+.env
+test_engine.py
+template_processor.py
+test_output/
+output/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Output files
+output/
+*.pdf
+*.docx
+
+# Test files
+test_japanese.py
+
+# Google API credentials
+credentials.json
+token.pickle
+*.json
+.env
+GOOGLE_DOCS_SETUP.md
+example_japanese.py
+wordengine-482400-77811bcefb59.json
+convert_json_to_env.py
+
+# OS
+.DS_Store
+Thumbs.db
+
