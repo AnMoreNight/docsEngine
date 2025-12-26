@@ -3,8 +3,8 @@ Main document generation engine with support for multiple document types.
 """
 from typing import Dict, Optional, Any, List
 from models import DocumentInput
-from pdf_generator import PDFGenerator
 from word_generator import WordGenerator
+from docx_to_pdf import DocxToPdfConverter
 from template_processor import TemplateProcessor
 from signature_block import SignatureBlockGenerator
 from google_docs_client import GoogleDocsClient
@@ -24,8 +24,8 @@ class DocumentEngine:
         """
         self.output_dir = output_dir
         os.makedirs(output_dir, exist_ok=True)
-        self.pdf_generator = PDFGenerator(output_dir)
         self.word_generator = WordGenerator(output_dir)
+        self.docx_to_pdf = DocxToPdfConverter(output_dir)
         self.google_docs_client = google_docs_client
     
     def _get_google_docs_client(self) -> GoogleDocsClient:
@@ -106,6 +106,8 @@ class DocumentEngine:
                        include_signatures: bool, include_witnesses: bool) -> Any:
         """Add signature block to content if requested."""
         if include_signatures:
+            # Let SignatureBlockGenerator handle current date generation
+            # It will automatically get current date in Tokyo timezone
             signature_block = SignatureBlockGenerator.generate(
                 document_input.parties,
                 include_witnesses=include_witnesses
@@ -135,9 +137,16 @@ class DocumentEngine:
         return content
     
     def _generate_files(self, content: Any, filename_base: str, document_type: str) -> Dict[str, str]:
-        """Generate PDF and Word files from content (supports both structured and plain text)."""
-        pdf_path = self.pdf_generator.generate(content, filename_base)
+        """Generate Word file first, then convert to PDF to ensure identical outputs.
+        
+        This approach ensures that the PDF and Word documents are exactly the same,
+        as the PDF is generated directly from the Word document.
+        """
+        # Generate Word document first
         docx_path = self.word_generator.generate(content, filename_base)
+        
+        # Convert Word to PDF (ensures identical output)
+        pdf_path = self.docx_to_pdf.convert(docx_path)
         
         return {
             "pdf_path": pdf_path,
